@@ -4,6 +4,7 @@ import FlowerStage from './components/FlowerStage.jsx';
 import WriteSidebar from './components/WriteSidebar.jsx';
 import ShareDialog from './components/ShareDialog.jsx';
 import Photobooth from './components/Photobooth.jsx';
+import TutorialDialog from './components/TutorialDialog.jsx';
 
 export default function App() {
   const [engineError, setEngineError] = useState('');
@@ -41,6 +42,7 @@ export default function App() {
 
       <ShareDialog />
       <Photobooth />
+      <TutorialDialog />
       <div className="toast" id="toast" role="status"></div>
       <canvas id="fx"></canvas>
       {engineError && <p className="engine-error" role="alert">{engineError}</p>}

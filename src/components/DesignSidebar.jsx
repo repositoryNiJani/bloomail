@@ -1,5 +1,4 @@
 import React from 'react';
-import GitHubStarsCard from './GitHubStarsCard.jsx';
 
 export default function DesignSidebar() {
   return (
@@ -67,8 +66,6 @@ export default function DesignSidebar() {
         <span className="ic" data-i="dice"></span>
         Surprise me
       </button>
-
-      <GitHubStarsCard />
     </aside>
   );
 }

@@ -16,6 +16,8 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const svg=inner=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>';
 const IC={
  sparkle:svg('<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>'),
+ play:svg('<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>'),
+ flower:svg('<path d="M12 12C8.6 10 8.7 6.4 12 3.5c3.3 2.9 3.4 6.5 0 8.5z"/><path d="M12 12C8.6 10 8.7 6.4 12 3.5c3.3 2.9 3.4 6.5 0 8.5z" transform="rotate(72 12 12)"/><path d="M12 12C8.6 10 8.7 6.4 12 3.5c3.3 2.9 3.4 6.5 0 8.5z" transform="rotate(144 12 12)"/><path d="M12 12C8.6 10 8.7 6.4 12 3.5c3.3 2.9 3.4 6.5 0 8.5z" transform="rotate(216 12 12)"/><path d="M12 12C8.6 10 8.7 6.4 12 3.5c3.3 2.9 3.4 6.5 0 8.5z" transform="rotate(288 12 12)"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>'),
  pen:svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/>'),
  send:svg('<path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>'),
  dice:svg('<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"/>'),
@@ -765,7 +767,8 @@ function createUI(){
     const tab=b.dataset.tab;
     if(tab==='send'){openSheet();return;}
     $('#app').dataset.tab=tab; $$('.nav button').forEach(x=>x.classList.toggle('on',x===b));
-    const p=$(tab==='design'?'#pDesign':'#pWrite'); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash');
+    const panel=$(tab==='design'?'#pDesign':'#pWrite');
+    panel.classList.remove('flash'); void panel.offsetWidth; panel.classList.add('flash');
   });
   $('#sendBtn').onclick=openSheet;
 }
@@ -804,24 +807,12 @@ function syncUI(){
 }
 
 /* ============ send sheet ============ */
-async function copyText(t){
-  try{await navigator.clipboard.writeText(t);}catch(e){const i=$('#linkOut');i.select();try{document.execCommand('copy');}catch(_){}}
-  toast('Link copied');
-}
 function openSheet(){
-  stopMusic(); const url=makeLink(); $('#linkOut').value=url;
-  $('#lenWarn').textContent=url.length>1200?'This link is quite long. Some apps may cut it, so try a shorter message.':'';
+  stopMusic();
   $('#sheet').classList.add('show');
 }
 const closeSheet=()=>$('#sheet').classList.remove('show');
 $('#sheetX').onclick=closeSheet; $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet();});
-$('#copyBtn').onclick=()=>copyText($('#linkOut').value);
-$('#linkOut').addEventListener('focus',e=>e.target.select());
-// $('#shareBtn').onclick=async()=>{
-//   const url=makeLink();
-//   if(navigator.share){try{await navigator.share({title:'A flower for you',text:state.to?'A flower for '+state.to:'A flower for you',url});}catch(e){}}
-//   else copyText(url);
-// };
 $('#mailBtn').onclick=()=>{
  const url=makeLink(), body=(state.to?'Hi '+state.to+',\n\n':'')+'Someone made you a little flower. Open the envelope and watch it bloom:\n\n'+url+'\n\n'+(state.fr?'- '+state.fr:'');
  location.href='mailto:?subject='+encodeURIComponent('A flower for you')+'&body='+encodeURIComponent(body);

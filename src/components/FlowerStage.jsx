@@ -13,7 +13,7 @@ export default function FlowerStage() {
 
       <nav className="nav" aria-label="Steps">
         <button type="button" data-tab="design" className="on">
-          <span className="ic" data-i="sparkle"></span>
+          <span className="ic" data-i="flower"></span>
           Design
         </button>
         <button type="button" data-tab="write">

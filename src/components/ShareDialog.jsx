@@ -8,14 +8,7 @@ export default function ShareDialog() {
           <span className="ic" data-i="x"></span>
         </button>
         <h3>Your flower is ready</h3>
-        <p className="sub">Share this link. They'll open an envelope and watch it bloom. No account needed.</p>
-        <div className="linkrow">
-          <input id="linkOut" readOnly aria-label="Share link" />
-          <button className="cta small" id="copyBtn" type="button">
-            <span className="ic" data-i="copy"></span>
-            Copy
-          </button>
-        </div>
+        <p className="sub">Download the QR code so they can scan it and watch it bloom. No account needed.</p>
         <div className="share-grid">
           {/* <button id="shareBtn" type="button">
             <span className="ic" data-i="share"></span>
@@ -38,7 +31,6 @@ export default function ShareDialog() {
             Try photobooth
           </button>
         </div>
-        <p className="fine" id="lenWarn"></p>
       </div>
     </div>
   );
