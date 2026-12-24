@@ -8,7 +8,7 @@ export default function DesignSidebar() {
           <img src="/bloomail-logo.png" alt="" />
         </div>
         <div>
-          <b>bloomail</b>
+          <b>Bloomail</b>
           <small>send a flower, say it softer</small>
         </div>
       </div>

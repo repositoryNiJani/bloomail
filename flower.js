@@ -130,13 +130,20 @@ function sanitize(o){
   if(MODES.some(m=>m.id===o.m)) s.m=o.m;
   if(BOUQUET_LAYOUTS.some(layout=>layout.id===o.bt)) s.bt=o.bt;
   if(GARDEN_LAYOUTS.some(layout=>layout.id===o.gt)) s.gt=o.gt;
-  if(Array.isArray(o.bc)) s.bc=DEFAULT.bc.map((color,i)=>/^#[0-9a-f]{6}$/i.test(o.bc[i]||'')?o.bc[i]:color);
+  if(Array.isArray(o.bc)) s.bc=DEFAULT.bc.map((color,i)=>{
+    const value=o.bc[i];
+    return typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)?value:color;
+  });
   if(WRAPS.some(w=>w.id===o.wc)) s.wc=o.wc;
   if(RIBBONS.some(r=>r.id===o.rc)) s.rc=o.rc;
   if(RSTYLES.some(r=>r.id===o.rs)) s.rs=o.rs;
   ['bf','sp'].forEach(k=>{s[k]=o[k]===0?0:1;});
-  s.to=String(o.to||'').slice(0,40); s.fr=String(o.fr||'').slice(0,40); s.msg=String(o.msg||'').slice(0,1000); s.oc=String(o.oc||'').slice(0,30);
-  s.mu=(o.mu==='none'||TRACKS[o.mu])?o.mu:'musicbox'; s.ml=String(o.ml||'').slice(0,200);
+  s.to=(typeof o.to==='string'?o.to:'').slice(0,40);
+  s.fr=(typeof o.fr==='string'?o.fr:'').slice(0,40);
+  s.msg=(typeof o.msg==='string'?o.msg:'').slice(0,1000);
+  s.oc=(typeof o.oc==='string'?o.oc:'').slice(0,30);
+  s.mu=typeof o.mu==='string'&&(o.mu==='none'||Object.prototype.hasOwnProperty.call(TRACKS,o.mu))?o.mu:'musicbox';
+  s.ml=(typeof o.ml==='string'?o.ml:'').slice(0,200);
   return s;
 }
 /* the whole card lives inside the link, so no server or account is needed */
@@ -820,14 +827,42 @@ $('#mailBtn').onclick=()=>{
 $('#qrBtn').onclick=async()=>{
   try{
     const dataUrl=await QRCode.toDataURL(makeLink(),{
-      errorCorrectionLevel:'M',
+      errorCorrectionLevel:'H',
       margin:2,
       width:640,
-      color:{dark:'#2d2233',light:'#fff8f6'}
+      color:{dark:darken(hexOf(),.65),light:'#fff8f6'}
     });
-    const base64=dataUrl.slice(dataUrl.indexOf(',')+1), binary=atob(base64), bytes=new Uint8Array(binary.length);
-    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
-    const qrUrl=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+    const loadImage=src=>new Promise((resolve,reject)=>{
+      const image=new Image();
+      image.onload=()=>resolve(image);
+      image.onerror=()=>reject(new Error('Failed to load QR artwork.'));
+      image.src=src;
+    });
+    const [qrImage,logo]=await Promise.all([loadImage(dataUrl),loadImage('/bloomail-logo.png')]);
+    const canvas=document.createElement('canvas');
+    canvas.width=640; canvas.height=640;
+    const context=canvas.getContext('2d');
+    if(!context) throw new Error('Could not prepare the QR image.');
+    context.drawImage(qrImage,0,0,640,640);
+    const badgeSize=164, badgeX=(640-badgeSize)/2, badgeY=badgeX, radius=24;
+    context.fillStyle='#fff8f6';
+    context.strokeStyle='#e5d9d4';
+    context.lineWidth=2;
+    context.beginPath();
+    context.moveTo(badgeX+radius,badgeY);
+    context.arcTo(badgeX+badgeSize,badgeY,badgeX+badgeSize,badgeY+badgeSize,radius);
+    context.arcTo(badgeX+badgeSize,badgeY+badgeSize,badgeX,badgeY+badgeSize,radius);
+    context.arcTo(badgeX,badgeY+badgeSize,badgeX,badgeY,radius);
+    context.arcTo(badgeX,badgeY,badgeX+badgeSize,badgeY,radius);
+    context.closePath();
+    context.fill();
+    context.stroke();
+    context.drawImage(logo,(640-128)/2,(640-128)/2,128,128);
+    const blob=await new Promise((resolve,reject)=>canvas.toBlob(
+      image=>image?resolve(image):reject(new Error('Could not encode the QR image.')),
+      'image/png'
+    ));
+    const qrUrl=URL.createObjectURL(blob);
     const link=document.createElement('a');
     link.href=qrUrl;
     link.download='bloomail-qr-code.png';

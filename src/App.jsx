@@ -29,7 +29,7 @@ export default function App() {
           <span className="welcome-logo" aria-hidden="true">
             <img src="/bloomail-logo.png" alt="" />
           </span>
-          <strong>bloomail</strong>
+          <strong>Bloomail</strong>
           <small>Send a flower, say it softer.</small>
         </div>
       </div>
